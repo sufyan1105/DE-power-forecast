@@ -29,7 +29,8 @@ def reference(item):
 
 def main(ids):
     items = [i for i in json.loads((HERE / "questions.json").read_text()) if not ids or i["id"] in ids]
-    out = HERE / f"results_{date.today().isoformat()}.csv"
+    model = agent.MODEL.replace(":", "-").replace("/", "-")
+    out = HERE / f"results_{date.today().isoformat()}_{model}.csv"
     with out.open("w", newline="") as f:
         w = csv.DictWriter(f, ["id", "type", "question", "reference", "answer", "tools_called",
                                "seconds", "grade", "failure_mode"])

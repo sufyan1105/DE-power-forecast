@@ -26,4 +26,7 @@ mcp:
 eval:
 	uv run python eval/run_eval.py
 
-.PHONY: backfill daily backtest test app mcp eval
+.PHONY: backfill daily backtest test app mcp eval eval-lisa
+
+eval-lisa:         ## same eval on the university LLM; key stays in apikey.env (git-ignored)
+	set -a; . ./apikey.env; set +a; uv run python eval/run_eval.py

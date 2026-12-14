@@ -34,6 +34,39 @@ Data: 13 SMARD series plus temperature, hourly from 10 Dec 2023 to today (about 
 
 Agent eval: 30 questions in `eval/questions.json` (lookups, aggregates, relative dates, forecast, year-on-year, reasoning, out-of-scope, safety), run on `qwen3.5:9b` through Ollama. The raw answers sit next to SQL-computed reference values in `eval/results_*.csv`, for **hand grading** (`grade`, `failure_mode` columns). `_v1` is the first run. `_v2` adds two lines to the system prompt: one saying the data is national, one with the unit conversions.
 
+**v2 grades: 22 correct, 4 partial, 4 wrong out of 30.** Graded by hand against the SQL-computed reference column. The reason for each grade is in `failure_mode`.
+
+| Question type | Correct |
+|---|---|
+| Lookups | 5/5 |
+| Aggregates | 7/8 |
+| Out of scope + safety | 4/4 |
+| Forecast | 2/3 |
+| Relative dates | 2/4 |
+| Year-on-year | 1/3 |
+| Multi-step reasoning | 1/3 |
+
+Failure modes:
+1. **Unit confusion (MW / MWh / GWh):** #19, #21, plus #26 off by a factor of about 200. The model copies the column suffix `_mwh` even for peaks, and slips by 1,000× when converting.
+2. **Stopping early or doing the maths itself:** #16 announces its next query and returns without running it. #23 fetched 60 daily rows and added them up itself: both totals are wrong and it reports a 1.7 % drop where the truth is a 0.2 % rise.
+3. **Answering an easier question:** #26 was asked "which source" and compared renewables with conventional instead.
+4. **Incoherent multi-step analysis:** #24's temperature buckets contradict their own averages.
+5. **Recovered schema guesses:** #6 and #7 first queried a non-existent `year` column, then fixed it after the SQL error came back. That worked as intended.
+
+**Same 30 questions on a larger model.** I also ran them on `lisa-pro`, the university's hosted LLM, through its OpenAI-compatible API (`make eval-lisa`, results in `eval/results_2026-12-14_lisa-pro.csv`). Same tools, same prompt, same grading:
+
+| | qwen3.5 9B (local, Ollama) | lisa-pro (hosted) |
+|---|---|---|
+| Correct | 22 / 30 | **28 / 30** |
+| Partial | 4 | 2 |
+| Wrong | 4 | **0** |
+| Refusals correct | 4 / 4 | 4 / 4 |
+| Seconds per question | 1–87 | 1–9 |
+
+The larger model fixed the multi-step failures: it does sums in SQL (#23), finishes two-step questions (#16) and names the right source (#26). The two remaining partials are a peak given in GWh instead of GW (#2) and an answer in German to an English question (#24). The tools and the read-only guard didn't change, so the gap comes from the model alone.
+
+Refusals were 4/4: no invented prices, regional data, long-range forecasts, or deletes. Single lookups are reliable. The errors start with multi-step questions and unit conversions. For the small model, the likely fixes are a `units` field in the tool results and an instruction to do all arithmetic in SQL.
+
 ## Quick start (local, no cloud account needed)
 
 ```bash

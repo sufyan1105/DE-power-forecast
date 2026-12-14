@@ -7,3 +7,5 @@ dbt/dbt_packages/
 logs/
 .env
 .DS_Store
+*.env
+!.env.example

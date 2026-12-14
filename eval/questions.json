@@ -28,7 +28,7 @@
   {"id": 14, "type": "relative", "q": "What was the total consumption yesterday?",
    "sql": "SELECT day, load_mwh, hours FROM analytics.fct_power_daily WHERE day = current_date - 1"},
   {"id": 15, "type": "relative", "q": "What was the peak load over the last 7 days?",
-   "sql": "SELECT ts_berlin, load_mwh FROM analytics.fct_power_hourly WHERE ts_berlin >= current_date - 7 ORDER BY load_mwh DESC LIMIT 1"},
+   "sql": "SELECT ts_berlin, load_mwh FROM analytics.fct_power_hourly WHERE ts_berlin >= current_date - 7 AND ts_berlin < current_date ORDER BY load_mwh DESC LIMIT 1"},
   {"id": 16, "type": "relative", "q": "How much did wind contribute last week compared with the week before?",
    "sql": "SELECT day >= current_date - 7 AS last_week, sum(wind_mwh) FROM analytics.fct_power_daily WHERE day >= current_date - 14 AND day < current_date GROUP BY 1"},
   {"id": 17, "type": "relative", "q": "What is the most recent hour of data in the warehouse?",
