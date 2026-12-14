@@ -9,3 +9,4 @@ logs/
 .DS_Store
 *.env
 !.env.example
+dbt/.user.yml
