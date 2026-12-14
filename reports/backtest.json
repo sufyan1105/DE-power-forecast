@@ -1,0 +1,111 @@
+{
+  "test_period": "2025-12-19 .. 2026-12-13",
+  "test_hours": 8640,
+  "model": {
+    "mae_mwh": 1736.2,
+    "mape_pct": 3.27
+  },
+  "baseline_same_hour_last_week": {
+    "mae_mwh": 2916.1,
+    "mape_pct": 5.5
+  },
+  "folds": [
+    {
+      "fold_start": "2025-12-19",
+      "train_rows": 17424,
+      "model_mae_mwh": 2254.2,
+      "model_mape_pct": 4.04,
+      "baseline_mae_mwh": 5707.8,
+      "baseline_mape_pct": 9.86
+    },
+    {
+      "fold_start": "2026-01-18",
+      "train_rows": 18144,
+      "model_mae_mwh": 2084.2,
+      "model_mape_pct": 3.27,
+      "baseline_mae_mwh": 2432.6,
+      "baseline_mape_pct": 3.91
+    },
+    {
+      "fold_start": "2026-02-17",
+      "train_rows": 18864,
+      "model_mae_mwh": 1792.0,
+      "model_mape_pct": 3.26,
+      "baseline_mae_mwh": 2977.6,
+      "baseline_mape_pct": 5.4
+    },
+    {
+      "fold_start": "2026-03-19",
+      "train_rows": 19584,
+      "model_mae_mwh": 1992.6,
+      "model_mape_pct": 3.78,
+      "baseline_mae_mwh": 4543.3,
+      "baseline_mape_pct": 8.7
+    },
+    {
+      "fold_start": "2026-04-18",
+      "train_rows": 20304,
+      "model_mae_mwh": 1681.0,
+      "model_mape_pct": 3.44,
+      "baseline_mae_mwh": 3301.6,
+      "baseline_mape_pct": 6.94
+    },
+    {
+      "fold_start": "2026-05-18",
+      "train_rows": 21024,
+      "model_mae_mwh": 1391.6,
+      "model_mape_pct": 2.85,
+      "baseline_mae_mwh": 2964.9,
+      "baseline_mape_pct": 6.09
+    },
+    {
+      "fold_start": "2026-06-17",
+      "train_rows": 21744,
+      "model_mae_mwh": 1182.2,
+      "model_mape_pct": 2.36,
+      "baseline_mae_mwh": 1619.4,
+      "baseline_mape_pct": 3.22
+    },
+    {
+      "fold_start": "2026-07-17",
+      "train_rows": 22464,
+      "model_mae_mwh": 1789.9,
+      "model_mape_pct": 3.76,
+      "baseline_mae_mwh": 2167.9,
+      "baseline_mape_pct": 4.54
+    },
+    {
+      "fold_start": "2026-08-16",
+      "train_rows": 23184,
+      "model_mae_mwh": 1680.6,
+      "model_mape_pct": 3.52,
+      "baseline_mae_mwh": 2427.5,
+      "baseline_mape_pct": 5.06
+    },
+    {
+      "fold_start": "2026-09-15",
+      "train_rows": 23904,
+      "model_mae_mwh": 1514.1,
+      "model_mape_pct": 2.94,
+      "baseline_mae_mwh": 1956.4,
+      "baseline_mape_pct": 3.84
+    },
+    {
+      "fold_start": "2026-10-15",
+      "train_rows": 24624,
+      "model_mae_mwh": 1446.3,
+      "model_mape_pct": 2.57,
+      "baseline_mae_mwh": 2291.8,
+      "baseline_mape_pct": 4.06
+    },
+    {
+      "fold_start": "2026-11-14",
+      "train_rows": 25344,
+      "model_mae_mwh": 2024.9,
+      "model_mape_pct": 3.43,
+      "baseline_mae_mwh": 2602.3,
+      "baseline_mape_pct": 4.33
+    }
+  ],
+  "mae_improvement_pct": 40.5
+}

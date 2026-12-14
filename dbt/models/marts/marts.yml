@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: fct_power_hourly
+    description: Hourly German grid load and generation by source (MWh), plus mean temperature.
+    columns:
+      - name: ts_utc
+        tests: [unique, not_null]
+      - name: load_mwh
+        tests: [not_null]
+  - name: fct_power_daily
+    description: Daily totals per Berlin calendar day.
+    columns:
+      - name: day
+        tests: [unique, not_null]
+  - name: fct_forecast_vs_actual
+    description: Day-ahead forecasts joined to actual load.

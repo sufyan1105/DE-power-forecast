@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Loaded by powercast/ingest.py and powercast/forecast.py
+    tables:
+      - name: smard
+        description: Hourly SMARD series in long format. Source - Bundesnetzagentur | SMARD.de (CC BY 4.0)
+      - name: weather
+        description: Hourly 2 m temperature per city from Open-Meteo
+      - name: forecasts
+        description: Day-ahead load forecasts written by the model

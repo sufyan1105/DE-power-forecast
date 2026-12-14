@@ -1,0 +1,28 @@
+name: daily
+on:
+  schedule:
+    - cron: "30 5 * * *"   # 05:30 UTC: yesterday is complete in SMARD
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Days to (re)load. Use 1100 for the first backfill."
+        default: "14"
+
+# The daily job needs a warehouse that persists between runs, so it always targets Databricks.
+env:
+  WAREHOUSE: databricks
+  DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+  DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+  DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --extra databricks
+      - run: uv run python -m powercast.ingest --days ${{ inputs.days || 14 }}
+      - run: uv run dbt build --project-dir dbt --profiles-dir dbt
+      - run: uv run python -m powercast.forecast
+      - run: uv run dbt build --project-dir dbt --profiles-dir dbt --select fct_forecast_vs_actual+

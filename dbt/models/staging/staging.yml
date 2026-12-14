@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: stg_smard
+    tests:
+      - unique_combination:
+          arguments:
+            columns: [ts_utc, series]
+    columns:
+      - name: series
+        tests:
+          - accepted_values:
+              arguments:
+                  values: [load, residual_load, wind_onshore, wind_offshore, solar, biomass, hydro,
+                       other_renewables, lignite, hard_coal, gas, pumped_storage, other_conventional]
+  - name: stg_weather
+    columns:
+      - name: ts_utc
+        tests: [unique, not_null]
+  - name: stg_forecasts
+    columns:
+      - name: ts_utc
+        tests: [unique, not_null]

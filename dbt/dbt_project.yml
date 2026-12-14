@@ -1,0 +1,13 @@
+name: powercast
+version: "0.1.0"
+profile: powercast
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+models:
+  powercast:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

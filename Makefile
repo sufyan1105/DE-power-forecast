@@ -1,0 +1,29 @@
+# Run everything from the repo root. `set -a; source .env` first if you use Databricks.
+DBT = uv run dbt --project-dir dbt --profiles-dir dbt
+
+backfill:          ## first run: ~3 years of history
+	uv run python -m powercast.ingest --days 1100
+	$(DBT) build
+
+daily:             ## what the scheduled job runs
+	uv run python -m powercast.ingest
+	$(DBT) build
+	uv run python -m powercast.forecast
+	$(DBT) build --select fct_forecast_vs_actual+
+
+backtest:
+	uv run python -m powercast.forecast --backtest
+
+test:
+	uv run pytest -q
+
+app:
+	uv run streamlit run app.py
+
+mcp:
+	uv run python -m powercast.mcp_server
+
+eval:
+	uv run python eval/run_eval.py
+
+.PHONY: backfill daily backtest test app mcp eval

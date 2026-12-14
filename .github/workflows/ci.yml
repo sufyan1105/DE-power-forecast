@@ -1,0 +1,17 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run pytest -q
+      # End-to-end on a throwaway DuckDB: 40 days of live SMARD + weather, all dbt models and tests, one forecast.
+      - run: uv run python -m powercast.ingest --days 40
+      - run: uv run dbt build --project-dir dbt --profiles-dir dbt
+      - run: uv run python -m powercast.forecast
