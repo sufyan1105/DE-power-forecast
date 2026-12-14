@@ -22,6 +22,8 @@ def connect(read_only=False):
             http_path=os.environ["DATABRICKS_HTTP_PATH"],
             access_token=os.environ["DATABRICKS_TOKEN"],
             catalog=os.getenv("DATABRICKS_CATALOG", "workspace"),
+            # All timestamps are stored as UTC wall-clock time; pin the session so nothing shifts them.
+            session_configuration={"TIMEZONE": "UTC"},
         )
     import duckdb
     if read_only:
@@ -38,7 +40,12 @@ def query(sql, read_only=True) -> pd.DataFrame:
         cur = con.cursor()
         cur.execute(sql)
         cols = [d[0] for d in cur.description]
-        return pd.DataFrame(cur.fetchall(), columns=cols)
+        df = pd.DataFrame(cur.fetchall(), columns=cols)
+        # Databricks returns tz-aware UTC timestamps, DuckDB naive ones: make both naive UTC.
+        for c in df.columns:
+            if isinstance(df[c].dtype, pd.DatetimeTZDtype):
+                df[c] = df[c].dt.tz_convert("UTC").dt.tz_localize(None)
+        return df
     finally:
         con.close()
 
