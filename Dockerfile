@@ -7,6 +7,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --extra databricks
 COPY powercast ./powercast
 COPY app.py ./
+COPY .streamlit ./.streamlit
 COPY reports ./reports
 EXPOSE 8501
 HEALTHCHECK CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"
