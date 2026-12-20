@@ -2,6 +2,8 @@
 
 Every day this pipeline pulls live grid data from the Bundesnetzagentur (SMARD.de) and weather from Open-Meteo, models it with dbt, forecasts the next day's hourly electricity demand for Germany, and lets you ask questions about it in plain English through a tool-calling agent that is also exposed as an MCP server.
 
+**Live dashboard:** https://de-power-forecast.jollysmoke-571ef202.germanywestcentral.azurecontainerapps.io (scales to zero, so the first load can take ~30 s)
+
 **Data: Bundesnetzagentur | SMARD.de**, licensed under CC BY 4.0. Weather: Open-Meteo.com (CC BY 4.0).
 
 ```mermaid
@@ -29,6 +31,15 @@ Backtest: 12 rolling-origin windows of 30 days each, 19 Dec 2025 – 13 Dec 2026
 | **Gradient boosting (calendar, holidays, temperature, load lags ≥ 48 h)** | **1,736** | **3.27 %** |
 
 That is 40.5 % lower MAE than the baseline. The model beats the baseline in all 12 windows; per-window results are in `reports/backtest.json`. The weakest window is the one that starts on 19 Dec 2025 (MAPE 4.0 %, covering Christmas), where the baseline does worst (9.9 %).
+
+**Live day-ahead results** (forecasts written by the daily job the day before, compared with SMARD actuals; 15 and 17–19 Dec 2026, 96 hours; 16 Dec is missing because GitHub ran that day's scheduled job late):
+
+| Model | MAE (MWh/h) | MAPE |
+|---|---|---|
+| Same hour last week (baseline) | 4,734 | 8.17 % |
+| **Gradient boosting** | **1,178** | **2.07 %** |
+
+Four days is a small sample and these are pre-Christmas weekdays; the table in `fct_forecast_vs_actual` keeps growing.
 
 Data: 13 SMARD series plus temperature, hourly from 10 Dec 2023 to today (about 26,400 hours). All 13 dbt data tests pass, including the checks for no missing hours and plausible load.
 
@@ -115,14 +126,19 @@ docker run -p 8501:8501 --env-file .env -e WAREHOUSE=databricks powercast
 ```
 The image reads from Databricks. The chat panel needs Ollama, so in the cloud it shows a notice and the agent is demonstrated in the demo video.
 
-**Azure Container Apps** (Azure for Students credit):
+**Azure Container Apps** (Azure for Students credit; this is how the live dashboard runs). ACR Tasks are blocked on student subscriptions, so the image is built locally and pushed:
 ```bash
-az group create -n powercast -l germanywestcentral
-az acr create -g powercast -n <registry> --sku Basic --admin-enabled true
-az acr build -r <registry> -t powercast:latest .
-az containerapp up -n powercast -g powercast --image <registry>.azurecr.io/powercast:latest \
-  --ingress external --target-port 8501 \
-  --env-vars WAREHOUSE=databricks DATABRICKS_HOST=... DATABRICKS_HTTP_PATH=... DATABRICKS_TOKEN=secretref:dbtoken
+az group create -n de-power-rg -l germanywestcentral
+az acr create -g de-power-rg -n <registry> --sku Basic --admin-enabled true
+az acr login -n <registry>
+docker buildx build --platform linux/amd64 -t <registry>.azurecr.io/de-power-forecast:v1 --push .
+az containerapp env create -n de-power-env -g de-power-rg -l germanywestcentral
+az containerapp create -n de-power-forecast -g de-power-rg --environment de-power-env \
+  --image <registry>.azurecr.io/de-power-forecast:v1 --registry-server <registry>.azurecr.io \
+  --registry-username <registry> --registry-password <acr-password> \
+  --target-port 8501 --ingress external --min-replicas 0 --max-replicas 1 --cpu 0.5 --memory 1.0Gi \
+  --secrets dbx-token=<databricks-token> \
+  --env-vars WAREHOUSE=databricks DATABRICKS_HOST=... DATABRICKS_HTTP_PATH=... DATABRICKS_TOKEN=secretref:dbx-token
 ```
 
 **AWS App Runner** (alternative):
