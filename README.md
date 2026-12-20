@@ -166,3 +166,6 @@ docker push <acct>.dkr.ecr.eu-central-1.amazonaws.com/powercast:latest
 - `fct_power_daily` has only complete days, so today's partial day is not in it. Use `fct_power_hourly` for the current day.
 - SMARD revises recent values. The daily job re-loads the last 14 days, so revisions within that window are picked up.
 - The agent runs on a 9B local model, which makes it slower and weaker than a frontier API model. See the eval for where it fails.
+
+
+The voiceover of the video, the Readme and some files were made using the help of Claude Code
