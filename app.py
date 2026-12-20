@@ -19,6 +19,8 @@ SOURCES = {  # renewables first, so they stack at the bottom
 }
 
 st.markdown("""<style>
+/* scroll the browser window, not Streamlit's inner box */
+html, body, .stApp, [data-testid="stAppViewContainer"], .stMain {height: auto !important; overflow: visible !important; position: static !important;}
 .block-container {padding-top: 2.2rem; max-width: 1240px;}
 .eyebrow {font: 600 .75rem 'Fira Code', monospace; letter-spacing: .12em; color: #94A3B8; text-transform: uppercase;}
 h1.title {font-size: 2.1rem; font-weight: 700; margin: .2rem 0 .4rem; padding: 0;}
@@ -199,7 +201,8 @@ if not online:
     st.info("The agent runs on a local LLM, so it is switched off in this public deployment. "
             "Run the app locally to use it; the README has the eval results.", icon=":material/info:")
 picked = st.pills("Try", examples, label_visibility="collapsed", disabled=not online)
-prompt = st.chat_input("Ask about German demand, generation or the forecast", disabled=not online) or picked
+with st.container():  # inside a container the input sits inline, not pinned to the bottom of the window
+    prompt = st.chat_input("Ask about German demand, generation or the forecast", disabled=not online) or picked
 if prompt and online:
     st.chat_message("user").write(prompt)
     with st.chat_message("assistant"):
