@@ -18,7 +18,7 @@ test:
 	uv run pytest -q
 
 app:
-	uv run streamlit run app.py
+	uv run uvicorn app:app --reload --port 8000
 
 mcp:
 	uv run python -m powercast.mcp_server

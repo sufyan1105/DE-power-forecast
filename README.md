@@ -14,7 +14,7 @@ flowchart LR
   WH --> DBT[dbt: staging → marts<br/>+ data tests]
   DBT --> FC[forecast.py<br/>gradient boosting]
   FC -->|raw.forecasts| WH
-  WH --> APP[Streamlit dashboard]
+  WH --> APP[FastAPI + HTML dashboard]
   WH --> TOOLS[3 tools: read-only SQL,<br/>get_forecast, compare_with_last_year]
   TOOLS --> AGENT[Ollama agent]
   TOOLS --> MCP[MCP server]
@@ -85,7 +85,7 @@ uv sync                                   # Python 3.11/3.12
 make backfill                             # ~3 years of SMARD + weather into data/warehouse.duckdb, then dbt build
 make backtest                             # writes reports/backtest.json
 uv run python -m powercast.forecast       # forecast for tomorrow
-make app                                  # http://localhost:8501
+make app                                  # http://localhost:8000
 ollama pull qwen3.5:9b && uv run python -m powercast.agent "What was the peak load last week?"
 ```
 
@@ -102,7 +102,7 @@ Every day after that: `make daily`. The DuckDB file allows only one writer, so s
 | `powercast/agent.py` | Tool-calling loop on a local Ollama model, so it costs no API fees. |
 | `powercast/mcp_server.py` | The same tools over MCP (stdio). |
 | `eval/` | 30 questions with SQL-computed reference answers, for hand grading. |
-| `app.py` | Streamlit dashboard and chat. |
+| `app.py`, `web/index.html` | FastAPI backend (`/api/dashboard`, `/api/ask`) and the single-page dashboard (Chart.js). |
 | `.github/workflows/` | `ci.yml`: pytest plus an end-to-end run on DuckDB with 40 days of live data on every push. `daily.yml`: the production pipeline against Databricks. |
 
 ## Forecast design: no leakage
@@ -122,7 +122,7 @@ Push the repo to GitHub and add the repository secrets `DATABRICKS_HOST`, `DATAB
 ### 3. Dashboard container
 ```bash
 docker build -t powercast .
-docker run -p 8501:8501 --env-file .env -e WAREHOUSE=databricks powercast
+docker run -p 8000:8000 --env-file .env -e WAREHOUSE=databricks powercast
 ```
 The image reads from Databricks. The chat panel needs Ollama, so in the cloud it shows a notice and the agent is demonstrated in the demo video.
 
@@ -136,7 +136,7 @@ az containerapp env create -n de-power-env -g de-power-rg -l germanywestcentral
 az containerapp create -n de-power-forecast -g de-power-rg --environment de-power-env \
   --image <registry>.azurecr.io/de-power-forecast:v1 --registry-server <registry>.azurecr.io \
   --registry-username <registry> --registry-password <acr-password> \
-  --target-port 8501 --ingress external --min-replicas 0 --max-replicas 1 --cpu 0.5 --memory 1.0Gi \
+  --target-port 8000 --ingress external --min-replicas 0 --max-replicas 1 --cpu 0.5 --memory 1.0Gi \
   --secrets dbx-token=<databricks-token> \
   --env-vars WAREHOUSE=databricks DATABRICKS_HOST=... DATABRICKS_HTTP_PATH=... DATABRICKS_TOKEN=secretref:dbx-token
 ```
@@ -147,7 +147,7 @@ aws ecr create-repository --repository-name powercast
 docker build --platform linux/amd64 -t <acct>.dkr.ecr.eu-central-1.amazonaws.com/powercast:latest .
 aws ecr get-login-password | docker login --username AWS --password-stdin <acct>.dkr.ecr.eu-central-1.amazonaws.com
 docker push <acct>.dkr.ecr.eu-central-1.amazonaws.com/powercast:latest
-# App Runner console: create service from that ECR image, port 8501, env vars as above
+# App Runner console: create service from that ECR image, port 8000, env vars as above
 ```
 
 ### 4. MCP client (e.g. Claude Desktop)

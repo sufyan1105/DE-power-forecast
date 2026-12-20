@@ -5,12 +5,13 @@ description = "German electricity demand forecasting on SMARD data, with an AI a
 requires-python = ">=3.11,<3.13"
 dependencies = [
     "duckdb>=1.1",
+    "fastapi>=0.168.3",
     "holidays>=0.60",
     "mcp>=2.0",
     "pandas>=2.2",
     "requests>=2.32",
     "scikit-learn>=1.5",
-    "streamlit>=1.40",
+    "uvicorn>=0.30",
 ]
 
 [project.optional-dependencies]
