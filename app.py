@@ -84,7 +84,10 @@ class Question(BaseModel):
 def ask(q: Question):
     if not _agent_online():
         raise HTTPException(503, "The agent runs on a local LLM and is switched off in this deployment.")
-    r = agent.ask(q.question)
+    try:
+        r = agent.ask(q.question)
+    except OSError as e:  # LLM unreachable or timed out
+        raise HTTPException(502, f"Could not reach the language model ({agent.MODEL}): {e}")
     return {"answer": r["answer"], "trace": r["trace"]}
 
 
