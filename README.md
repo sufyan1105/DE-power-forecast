@@ -23,6 +23,9 @@ flowchart LR
 
 ## Results
 
+https://github.com/user-attachments/assets/8801418e-74b3-4116-8d72-3744bc7aeace
+
+
 Backtest: 12 rolling-origin windows of 30 days each, 19 Dec 2025 – 13 Dec 2026, 8,640 hourly forecasts. The model is retrained before every window on all data before it.
 
 | Model | MAE (MWh/h) | MAPE |
