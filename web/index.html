@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js" defer></script>
 <style>
 :root {
   --bg: #0B1120; --surface: #131C2E; --surface-2: #1B2538; --border: #24304A;
@@ -19,6 +21,7 @@
   --radius: 14px; --max: 1180px;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
@@ -114,6 +117,12 @@ form.askbar { display: flex; gap: 10px; }
 .msg.user { align-self: end; background: var(--green-soft); border: 1px solid rgba(34,197,94,.3); }
 .msg.bot { align-self: start; background: var(--surface-2); border: 1px solid var(--border); }
 .msg details { margin-top: 10px; font-size: .82rem; color: var(--muted); white-space: normal; }
+.msg.md { white-space: normal; }
+.msg.md p { margin: 0 0 8px; } .msg.md p:last-child { margin-bottom: 0; }
+.msg.md ul, .msg.md ol { margin: 4px 0 8px; padding-left: 20px; }
+.msg.md table { border-collapse: collapse; margin: 8px 0; font-size: .88rem; }
+.msg.md th, .msg.md td { border: 1px solid var(--border); padding: 5px 10px; text-align: left; }
+.msg.md th { background: var(--bg); }
 .msg pre { font: .78rem/1.5 var(--mono); overflow-x: auto; background: var(--bg); padding: 10px; border-radius: 8px; max-height: 280px; }
 
 footer { margin-top: 96px; border-top: 1px solid var(--border); padding: 28px 0 48px; color: var(--faint); font-size: .86rem; }
@@ -371,7 +380,7 @@ async function ask(q) {
     const r = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q }) });
     const j = await r.json();
     if (!r.ok) throw new Error(j.detail || r.statusText);
-    m.textContent = j.answer;
+    m.classList.add('md'); m.innerHTML = DOMPurify.sanitize(marked.parse(j.answer.replace(/~/g, '\\~')));  // LLM markdown, sanitized
     const det = document.createElement('details'), sum = document.createElement('summary'), pre = document.createElement('pre');
     sum.textContent = `Tool calls (${j.trace.length})`; pre.textContent = JSON.stringify(j.trace, null, 2);
     det.append(sum, pre); m.append(det);
