@@ -57,3 +57,13 @@ def test_sql_allowed(sql):
 def test_sql_rejected(sql):
     with pytest.raises(ValueError):
         check_sql(sql)
+
+
+def test_records_are_strict_json():
+    import json
+    import pandas as pd
+    from powercast.tools import _records
+    df = pd.DataFrame({"ts": pd.to_datetime(["2026-12-21 00:00"]), "forecast": [1.23456], "actual": [float("nan")]})
+    rec = _records(df)
+    assert rec[0]["actual"] is None
+    json.dumps(rec, allow_nan=False)  # raises if any NaN slips through

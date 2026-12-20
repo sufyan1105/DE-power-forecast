@@ -46,7 +46,8 @@ def _records(df: pd.DataFrame):
     for c in df.columns:
         if pd.api.types.is_datetime64_any_dtype(df[c]) or df[c].dtype == object:
             df[c] = df[c].astype(str)
-    return df.round(3).to_dict("records")
+    df = df.round(3).astype(object)
+    return df.where(df.notna(), None).to_dict("records")  # NaN -> None, so results are valid JSON
 
 
 def run_sql(sql: str) -> dict:
